@@ -609,12 +609,18 @@ static int dsi_panel_set_doze(struct dsi_panel *panel, bool status)
 {
 	int rc = 0;
 
-	if (!panel->bl_config.allow_bl_update)
+	if (status && !panel->bl_config.allow_bl_update)
 		return 0;
 
 	panel->doze_mode_requested = DSI_DOZE_MODE_NOLP;
-	if (status){
-		panel->doze_mode_requested = (panel->bl_config.real_bl_level > 100) ?
+	if (status) {
+		u32 bl = panel->bl_config.real_bl_level;
+
+		/*
+		 * If userspace faded lockscreen brightness to 0 right before
+		 * entering DOZE, default to HBM so AOD does not stay blank.
+		 */
+		panel->doze_mode_requested = (bl == 0 || bl > 100) ?
 			DSI_DOZE_MODE_LP_HBM : DSI_DOZE_MODE_LP_LBM;
 	}
 
@@ -661,7 +667,8 @@ static int dsi_panel_set_doze(struct dsi_panel *panel, bool status)
 		break;
 	}
 
-	panel->doze_mode_active = panel->doze_mode_requested;
+	if (!rc)
+		panel->doze_mode_active = panel->doze_mode_requested;
 
 	return rc;
 }
@@ -674,6 +681,19 @@ int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
 
 	if (panel->host_config.ext_bridge_mode)
 		return 0;
+
+#ifdef CONFIG_MACH_XIAOMI
+	if (panel->power_mode == SDE_MODE_DPMS_LP1 ||
+	    panel->power_mode == SDE_MODE_DPMS_LP2) {
+		if (!bl_lvl) {
+			DSI_DEBUG("[%s] ignore zero bl while in LP mode %d\n",
+				  panel->name, panel->power_mode);
+			return 0;
+		}
+		bl->real_bl_level = bl_lvl;
+		return dsi_panel_set_doze(panel, true);
+	}
+#endif
 
 	DSI_DEBUG("backlight type:%d lvl:%d\n", bl->type, bl_lvl);
 	switch (bl->type) {

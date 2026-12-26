@@ -1052,6 +1052,10 @@ void sde_connector_helper_bridge_enable(struct drm_connector *connector)
 	}
 
 	c_conn->allow_bl_update = true;
+#ifdef CONFIG_MACH_XIAOMI
+	if (display && display->panel)
+		display->panel->bl_config.allow_bl_update = true;
+#endif
 
 	if (!sde_in_trusted_vm(sde_kms) && c_conn->bl_device) {
 		c_conn->bl_device->props.power = FB_BLANK_UNBLANK;
@@ -1060,8 +1064,14 @@ void sde_connector_helper_bridge_enable(struct drm_connector *connector)
 	}
 	c_conn->panel_dead = false;
 #ifdef CONFIG_MACH_XIAOMI
-	if (display && display->panel)
-		display->panel->bl_config.allow_bl_update = true;
+	if (display && display->panel &&
+	    (display->panel->power_mode == SDE_MODE_DPMS_LP1 ||
+	     display->panel->power_mode == SDE_MODE_DPMS_LP2) &&
+	    display->panel->doze_mode_active == DSI_DOZE_MODE_NOLP &&
+	    c_conn->ops.set_power) {
+		c_conn->ops.set_power(connector, display->panel->power_mode,
+				      c_conn->display);
+	}
 #endif
 }
 

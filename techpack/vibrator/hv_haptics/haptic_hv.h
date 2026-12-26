@@ -9,6 +9,8 @@
 #include <linux/hrtimer.h>
 #include <linux/mutex.h>
 #include <linux/input.h>
+#include <linux/leds.h>
+#include <linux/miscdevice.h>
 #include <linux/version.h>
 #include <sound/soc.h>
 #include <sound/pcm_params.h>
@@ -576,6 +578,10 @@ struct aw_haptic {
 	struct device *dev;
 	struct i2c_client *i2c;
 	struct input_dev *input_dev;
+	struct led_classdev cdev;
+	bool oplus_led_registered;
+	bool rtp_raw_ready;
+	bool rtp_awake;
 	struct semaphore sema;
 	struct work_struct gain_work;
 	struct work_struct input_vib_work;

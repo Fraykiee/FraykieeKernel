@@ -449,6 +449,7 @@ static const char * const fw_path[] = {
 #ifdef CONFIG_MACH_XIAOMI
 	"/vendor/firmware",
 	"/vendor/firmware_mnt/image",
+	"/system/etc/firmware/oplus_haptics",
 #else
 	"/lib/firmware/updates/" UTS_RELEASE,
 	"/lib/firmware/updates",

@@ -12,6 +12,7 @@
 #include <linux/firmware.h>
 #include <linux/proc_fs.h>
 #include <linux/mman.h>
+#include <linux/uaccess.h>
 
 #include "haptic_hv.h"
 
@@ -27,11 +28,417 @@ static const char *pctl_names[] = {
 
 char *aw_ram_name = "aw8697_haptic.bin";
 char aw_rtp_name[][AW_RTP_NAME_MAX] = {
-	{"haptic_rtp_osc_24K_5s.bin"},
-	{"haptic_rtp.bin"},
-	{"haptic_rtp_lighthouse.bin"},
-	{"haptic_rtp_silk.bin"},
-	{"haptic_rtp_auto_sin.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Instant_channel_RTP_2_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Granules_channel_RTP_9_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Impression_channel_RTP_11.bin"},
+	{"aw8697_Ingenious_channel_RTP_12_175Hz.bin"},
+	{"aw8697_Joy_channel_RTP_13_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Receive_channel_RTP_15_175Hz.bin"},
+	{"aw8697_Splash_channel_RTP_16_175Hz.bin"},
+	{"aw8697_About_School_RTP_17_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Childhood_RTP_19_175Hz.bin"},
+	{"aw8697_Commuting_RTP_20_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Firefly_RTP_22_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Gaze_RTP_24_175Hz.bin"},
+	{"aw8697_Lakeside_RTP_25_175Hz.bin"},
+	{"aw8697_Lifestyle_RTP_26.bin"},
+	{"aw8697_Memories_RTP_27_175Hz.bin"},
+	{"aw8697_Messy_RTP_28_175Hz.bin"},
+	{"aw8697_Night_RTP_29_175Hz.bin"},
+	{"aw8697_Passionate_Dance_RTP_30_175Hz.bin"},
+	{"aw8697_Playground_RTP_31_175Hz.bin"},
+	{"aw8697_Relax_RTP_32_175Hz.bin"},
+	{"aw8697_Reminiscence_RTP_33.bin"},
+	{"aw8697_Silence_From_Afar_RTP_34_175Hz.bin"},
+	{"aw8697_Silence_RTP_35_175Hz.bin"},
+	{"aw8697_Stars_RTP_36_175Hz.bin"},
+	{"aw8697_Summer_RTP_37_175Hz.bin"},
+	{"aw8697_Toys_RTP_38_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Vision_RTP_40.bin"},
+	{"aw8697_waltz_channel_RTP_41_175Hz.bin"},
+	{"aw8697_cut_channel_RTP_42_175Hz.bin"},
+	{"aw8697_clock_channel_RTP_43_175Hz.bin"},
+	{"aw8697_long_sound_channel_RTP_44_175Hz.bin"},
+	{"aw8697_short_channel_RTP_45_175Hz.bin"},
+	{"aw8697_two_error_remaind_RTP_46_175Hz.bin"},
+	{"aw8697_kill_program_RTP_47_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Pure_RTP_49_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_high_temp_high_humidity_channel_RTP_51_160Hz.bin"},
+	{"aw8697_old_steady_test_RTP_52_160Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_desk_7_RTP_54_175Hz.bin"},
+	{"aw8697_nfc_10_RTP_55_175Hz.bin"},
+	{"aw8697_vibrator_remain_12_RTP_56_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_honor_fisrt_kill_RTP_60_175Hz.bin"},
+	{"aw8697_honor_two_kill_RTP_61_175Hz.bin"},
+	{"aw8697_honor_three_kill_RTP_62_175Hz.bin"},
+	{"aw8697_honor_four_kill_RTP_63_175Hz.bin"},
+	{"aw8697_honor_five_kill_RTP_64_175Hz.bin"},
+	{"aw8697_honor_three_continu_kill_RTP_65_175Hz.bin"},
+	{"aw8697_honor_four_continu_kill_RTP_66_175Hz.bin"},
+	{"aw8697_honor_unstoppable_RTP_67_175Hz.bin"},
+	{"aw8697_honor_thousands_kill_RTP_68_175Hz.bin"},
+	{"aw8697_honor_lengendary_RTP_69_175Hz.bin"},
+	{"aw8697_Airy_morning_RTP_70_175Hz.bin"},
+	{"aw8697_Temple_morning_RTP_71_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Electro_club_RTP_73_175Hz.bin"},
+	{"aw8697_Vacation_RTP_74_175Hz.bin"},
+	{"aw8697_Jazz_funk_RTP_75_175Hz.bin"},
+	{"aw8697_House_club_RTP_76_175Hz.bin"},
+	{"aw8697_temple_tone_RTP_77_175Hz.bin"},
+	{"aw8697_Jazz_dreamy_RTP_78_175Hz.bin"},
+	{"aw8697_Jazz_modern_RTP_79_175Hz.bin"},
+	{"aw8697_Tone_round_RTP_80_175Hz.bin"},
+	{"aw8697_Digi_rise_RTP_81_175Hz.bin"},
+	{"aw8697_Wood_phone_RTP_82_175Hz.bin"},
+	{"aw8697_Hey_RTP_83_175Hz.bin"},
+	{"aw8697_Zanza_RTP_84_175Hz.bin"},
+	{"aw8697_Info_RTP_85_175Hz.bin"},
+	{"aw8697_Tip_top_RTP_86_175Hz.bin"},
+	{"aw8697_Opop_short_RTP_87_175Hz.bin"},
+	{"aw8697_bowl_bells_RTP_88_175Hz.bin"},
+	{"aw8697_jumpy_RTP_89_175Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_gen_RTP_94.bin"},
+	{"aw8697_gen_RTP_95.bin"},
+	{"aw8697_gen_RTP_96.bin"},
+	{"aw8697_gen_RTP_97.bin"},
+	{"aw8697_gen_RTP_98.bin"},
+	{"aw8697_gen_RTP_99.bin"},
+	{"aw8697_soldier_first_kill_RTP_100_175Hz.bin"},
+	{"aw8697_soldier_second_kill_RTP_101_175Hz.bin"},
+	{"aw8697_soldier_third_kill_RTP_102_175Hz.bin"},
+	{"aw8697_soldier_fourth_kill_RTP_103_175Hz.bin"},
+	{"aw8697_soldier_fifth_kill_RTP_104_175Hz.bin"},
+	{"aw8697_stepable_regulate_RTP_105.bin"},
+	{"aw8697_voice_level_bar_edge_RTP_106.bin"},
+	{"aw8697_strength_level_bar_edge_RTP_107.bin"},
+	{"aw8697_charging_simulation_RTP_108.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_fingerprint_effect1_RTP_110.bin"},
+	{"aw8697_fingerprint_effect2_RTP_111.bin"},
+	{"aw8697_fingerprint_effect3_RTP_112.bin"},
+	{"aw8697_fingerprint_effect4_RTP_113.bin"},
+	{"aw8697_fingerprint_effect5_RTP_114.bin"},
+	{"aw8697_fingerprint_effect6_RTP_115.bin"},
+	{"aw8697_fingerprint_effect7_RTP_116.bin"},
+	{"aw8697_fingerprint_effect8_RTP_117.bin"},
+	{"aw8697_breath_simulation_RTP_118.bin"},
+	{"20ms_RTP.bin"},
+	{"barca_alarm_ring_RTP_120.bin"},
+	{"aw8697_Scenic_RTP_121_175Hz.bin"},
+	{"aw8697_voice_assistant_RTP_122.bin"},
+	{"aw8697_Appear_channel_RTP_oplusos7_123_175Hz.bin"},
+	{"aw8697_Miss_RTP_oplusos7_124_175Hz.bin"},
+	{"aw8697_Music_channel_RTP_oplusos7_125_175Hz.bin"},
+	{"aw8697_Percussion_channel_RTP_oplusos7_126_175Hz.bin"},
+	{"aw8697_Ripple_channel_RTP_oplusos7_127_175Hz.bin"},
+	{"aw8697_Bright_channel_RTP_oplusos7_128_175Hz.bin"},
+	{"aw8697_Fun_channel_RTP_oplusos7_129_175Hz.bin"},
+	{"aw8697_Glittering_channel_RTP_oplusos7_130_175Hz.bin"},
+	{"aw8697_Harp_channel_RTP_oplusos7_131_175Hz.bin"},
+	{"aw8697_Overtone_channel_RTP_oplusos7_132_175Hz.bin"},
+	{"aw8697_Simple_channel_RTP_oplusos7_133_175Hz.bin"},
+	{"aw8697_Seine_past_RTP_oplusos7_134_175Hz.bin"},
+	{"aw8697_Classical_ring_RTP_oplusos7_135_175Hz.bin"},
+	{"aw8697_Long_for_RTP_oplusos7_136_175Hz.bin"},
+	{"aw8697_Romantic_RTP_oplusos7_137_175Hz.bin"},
+	{"aw8697_Bliss_RTP_oplusos7_138_175Hz.bin"},
+	{"aw8697_Dream_RTP_oplusos7_139_175Hz.bin"},
+	{"aw8697_Relax_RTP_oplusos7_140_175Hz.bin"},
+	{"aw8697_Joy_channel_RTP_oplusos7_141_175Hz.bin"},
+	{"aw8697_weather_wind_RTP_oplusos7_142_175Hz.bin"},
+	{"aw8697_weather_cloudy_RTP_oplusos7_143_175Hz.bin"},
+	{"aw8697_weather_thunderstorm_RTP_oplusos7_144_175Hz.bin"},
+	{"aw8697_weather_default_RTP_oplusos7_145_175Hz.bin"},
+	{"aw8697_weather_sunny_RTP_oplusos7_146_175Hz.bin"},
+	{"aw8697_weather_smog_RTP_oplusos7_147_175Hz.bin"},
+	{"aw8697_weather_snow_RTP_oplusos7_148_175Hz.bin"},
+	{"aw8697_weather_rain_RTP_oplusos7_149_175Hz.bin"},
+	{"aw8697_Artist_Notification_RTP_150_226Hz.bin"},
+	{"aw8697_Artist_Ringtong_RTP_151_226Hz.bin"},
+	{"aw8697_Artist_Text_RTP_152_226Hz.bin"},
+	{"aw8697_Artist_Alarm_RTP_153_226Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_realme_its_realme_RTP_161_235Hz.bin"},
+	{"aw8697_realme_tune_RTP_162_235Hz.bin"},
+	{"aw8697_realme_jingle_RTP_163_235Hz.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Vision_RTP_40_170.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_gen_RTP_201.bin"},
+	{"aw8697_gen_RTP_202.bin"},
+	{"aw8697_gen_RTP_203.bin"},
+	{"aw8697_gen_RTP_204.bin"},
+	{"aw8697_gen_RTP_205.bin"},
+	{"aw8697_gen_RTP_206.bin"},
+	{"aw8697_gen_RTP_207.bin"},
+	{"aw8697_gen_RTP_208.bin"},
+	{"aw8697_gen_RTP_209.bin"},
+	{"aw8697_gen_RTP_210.bin"},
+	{"aw8697_gen_RTP_211.bin"},
+	{"aw8697_gen_RTP_212.bin"},
+	{"aw8697_gen_RTP_213.bin"},
+	{"aw8697_gen_RTP_214.bin"},
+	{"aw8697_gen_RTP_215.bin"},
+	{"aw8697_gen_RTP_216.bin"},
+	{"aw8697_gen_RTP_217.bin"},
+	{"aw8697_gen_RTP_218.bin"},
+	{"aw8697_gen_RTP_219.bin"},
+	{"aw8697_gen_RTP_220.bin"},
+	{"aw8697_gen_RTP_221.bin"},
+	{"aw8697_gen_RTP_222.bin"},
+	{"aw8697_gen_RTP_223.bin"},
+	{"aw8697_gen_RTP_224.bin"},
+	{"aw8697_gen_RTP_225.bin"},
+	{"aw8697_gen_RTP_226.bin"},
+	{"aw8697_gen_RTP_227.bin"},
+	{"aw8697_gen_RTP_228.bin"},
+	{"aw8697_gen_RTP_229.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_gen_RTP_232.bin"},
+	{"aw8697_gen_RTP_233.bin"},
+	{"aw8697_gen_RTP_234.bin"},
+	{"aw8697_gen_RTP_235.bin"},
+	{"aw8697_gen_RTP_236.bin"},
+	{"aw8697_gen_RTP_237.bin"},
+	{"aw8697_gen_RTP_238.bin"},
+	{"aw8697_gen_RTP_239.bin"},
+	{"aw8697_gen_RTP_240.bin"},
+	{"aw8697_gen_RTP_241.bin"},
+	{"aw8697_gen_RTP_242.bin"},
+	{"aw8697_gen_RTP_243.bin"},
+	{"aw8697_gen_RTP_244.bin"},
+	{"aw8697_gen_RTP_245.bin"},
+	{"aw8697_gen_RTP_246.bin"},
+	{"aw8697_gen_RTP_247.bin"},
+	{"aw8697_gen_RTP_248.bin"},
+	{"aw8697_gen_RTP_249.bin"},
+	{"aw8697_gen_RTP_250.bin"},
+	{"aw8697_gen_RTP_251.bin"},
+	{"aw8697_gen_RTP_252.bin"},
+	{"aw8697_gen_RTP_253.bin"},
+	{"aw8697_gen_RTP_254.bin"},
+	{"aw8697_gen_RTP_255.bin"},
+	{"aw8697_gen_RTP_256.bin"},
+	{"aw8697_gen_RTP_257.bin"},
+	{"aw8697_gen_RTP_258.bin"},
+	{"aw8697_gen_RTP_259.bin"},
+	{"aw8697_gen_RTP_260.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_gen_RTP_262.bin"},
+	{"aw8697_gen_RTP_263.bin"},
+	{"aw8697_gen_RTP_264.bin"},
+	{"aw8697_gen_RTP_265.bin"},
+	{"aw8697_gen_RTP_266.bin"},
+	{"aw8697_gen_RTP_267.bin"},
+	{"aw8697_gen_RTP_268.bin"},
+	{"aw8697_gen_RTP_269.bin"},
+	{"aw8697_gen_RTP_270.bin"},
+	{"aw8697_gen_RTP_271.bin"},
+	{"aw8697_gen_RTP_272.bin"},
+	{"aw8697_gen_RTP_273.bin"},
+	{"aw8697_gen_RTP_274.bin"},
+	{"aw8697_gen_RTP_275.bin"},
+	{"aw8697_gen_RTP_276.bin"},
+	{"aw8697_gen_RTP_277.bin"},
+	{"aw8697_gen_RTP_278.bin"},
+	{"aw8697_gen_RTP_279.bin"},
+	{"aw8697_gen_RTP_280.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_gen_RTP_292.bin"},
+	{"aw8697_gen_RTP_293.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"20ms_RTP.bin"},
+	{"aw8697_Nightsky_RTP_371.bin"},
+	{"aw8697_TheStars_RTP_372.bin"},
+	{"aw8697_TheSunrise_RTP_373.bin"},
+	{"aw8697_TheSunset_RTP_374.bin"},
+	{"aw8697_Meditate_RTP_375.bin"},
+	{"aw8697_Distant_RTP_376.bin"},
+	{"aw8697_Pond_RTP_377.bin"},
+	{"aw8697_Moonlotus_RTP_378.bin"},
+	{"aw8697_Ripplingwater_RTP_379.bin"},
+	{"aw8697_Shimmer_RTP_380.bin"},
+	{"aw8697_Batheearth_RTP_381.bin"},
+	{"aw8697_Junglemorning_RTP_382.bin"},
+	{"aw8697_Silver_RTP_383.bin"},
+	{"aw8697_Elegantquiet_RTP_384.bin"},
+	{"aw8697_Summerbeach_RTP_385.bin"},
+	{"aw8697_Summernight_RTP_386.bin"},
+	{"aw8697_Icesnow_RTP_387.bin"},
+	{"aw8697_Wintersnow_RTP_388.bin"},
+	{"aw8697_Rainforest_RTP_389.bin"},
+	{"aw8697_Raineverything_RTP_390.bin"},
+	{"aw8697_Staracross_RTP_391.bin"},
+	{"aw8697_Fullmoon_RTP_392.bin"},
+	{"aw8697_Clouds_RTP_393.bin"},
+	{"aw8697_Wonderland_RTP_394.bin"},
+	{"aw8697_Still_RTP_395.bin"},
+	{"aw8697_Haunting_RTP_396.bin"},
+	{"aw8697_Dragonfly_RTP_397.bin"},
+	{"aw8697_Dropwater_RTP_398.bin"},
+	{"aw8697_Fluctuation_RTP_399.bin"},
+	{"aw8697_Blow_RTP_400.bin"},
+	{"aw8697_Leaveslight_RTP_401.bin"},
+	{"aw8697_Warmsun_RTP_402.bin"},
+	{"aw8697_Snowflake_RTP_403.bin"},
+	{"aw8697_Crystalclear_RTP_404.bin"},
+	{"aw8697_Insects_RTP_405.bin"},
+	{"aw8697_Dew_RTP_406.bin"},
+	{"aw8697_Shine_RTP_407.bin"},
+	{"aw8697_Frost_RTP_408.bin"},
+	{"aw8697_Rainsplash_RTP_409.bin"},
+	{"aw8697_Raindrop_RTP_410.bin"},
 };
 
 #ifdef AW_DOUBLE
@@ -1182,6 +1589,12 @@ static int rtp_play(struct aw_haptic *aw_haptic)
 				aw_info("rtp update complete!");
 			aw_haptic->rtp_cnt = 0;
 			aw_haptic->rtp_init = false;
+			aw_haptic->state = 0;
+			pm_qos_enable(aw_haptic, false);
+			if (aw_haptic->rtp_awake) {
+				aw_haptic->rtp_awake = false;
+				pm_relax(&aw_haptic->i2c->dev);
+			}
 			break;
 		}
 	}
@@ -1231,33 +1644,50 @@ static void rtp_work_routine(struct work_struct *work)
 	aw_haptic->func->set_rtp_aei(aw_haptic, false);
 	aw_haptic->func->irq_clear(aw_haptic);
 	if (!aw_haptic->state) {
+		aw_haptic->rtp_init = false;
+		aw_haptic->rtp_raw_ready = false;
+		pm_qos_enable(aw_haptic, false);
+		if (aw_haptic->rtp_awake) {
+			aw_haptic->rtp_awake = false;
+			pm_relax(&aw_haptic->i2c->dev);
+		}
 		mutex_unlock(&aw_haptic->lock);
 		return;
 	}
 	mutex_unlock(&aw_haptic->lock);
 	mutex_lock(&aw_haptic->rtp_lock);
-	/* fw loaded */
-	ret = request_firmware(&rtp_file, aw_rtp_name[aw_haptic->rtp_file_num], aw_haptic->dev);
-	if (ret < 0) {
-		aw_err("failed to read %s", aw_rtp_name[aw_haptic->rtp_file_num]);
+	if (aw_haptic->rtp_raw_ready) {
+		aw_haptic->rtp_raw_ready = false;
+		if (!aw_haptic->aw_rtp || aw_haptic->aw_rtp->len <= 0) {
+			mutex_unlock(&aw_haptic->rtp_lock);
+			return;
+		}
+		aw_info("rtp raw stream size = %dbytes", aw_haptic->aw_rtp->len);
 		mutex_unlock(&aw_haptic->rtp_lock);
-		return;
-	}
-	aw_haptic->rtp_init = false;
-	vfree(aw_haptic->aw_rtp);
-	aw_haptic->aw_rtp = vmalloc(rtp_file->size + sizeof(int));
-	if (!aw_haptic->aw_rtp) {
+	} else {
+		/* fw loaded */
+		ret = request_firmware(&rtp_file, aw_rtp_name[aw_haptic->rtp_file_num], aw_haptic->dev);
+		if (ret < 0) {
+			aw_err("failed to read %s", aw_rtp_name[aw_haptic->rtp_file_num]);
+			mutex_unlock(&aw_haptic->rtp_lock);
+			return;
+		}
+		aw_haptic->rtp_init = false;
+		vfree(aw_haptic->aw_rtp);
+		aw_haptic->aw_rtp = vmalloc(rtp_file->size + sizeof(int));
+		if (!aw_haptic->aw_rtp) {
+			release_firmware(rtp_file);
+			aw_err("error allocating memory");
+			mutex_unlock(&aw_haptic->rtp_lock);
+			return;
+		}
+		aw_haptic->aw_rtp->len = rtp_file->size;
+		aw_info("rtp file:[%s] size = %dbytes",
+			aw_rtp_name[aw_haptic->rtp_file_num], aw_haptic->aw_rtp->len);
+		memcpy(aw_haptic->aw_rtp->data, rtp_file->data, rtp_file->size);
+		mutex_unlock(&aw_haptic->rtp_lock);
 		release_firmware(rtp_file);
-		aw_err("error allocating memory");
-		mutex_unlock(&aw_haptic->rtp_lock);
-		return;
 	}
-	aw_haptic->aw_rtp->len = rtp_file->size;
-	aw_info("rtp file:[%s] size = %dbytes",
-		aw_rtp_name[aw_haptic->rtp_file_num], aw_haptic->aw_rtp->len);
-	memcpy(aw_haptic->aw_rtp->data, rtp_file->data, rtp_file->size);
-	mutex_unlock(&aw_haptic->rtp_lock);
-	release_firmware(rtp_file);
 	mutex_lock(&aw_haptic->lock);
 	aw_haptic->rtp_init = true;
 
@@ -1271,18 +1701,29 @@ static void rtp_work_routine(struct work_struct *work)
 	usleep_range(2000, 2500);
 	ret = wait_enter_rtp_mode(aw_haptic);
 	if (ret < 0) {
+		aw_haptic->rtp_init = false;
 		mutex_unlock(&aw_haptic->lock);
 		return;
 	}
 	mutex_unlock(&aw_haptic->lock);
 
 	mutex_lock(&aw_haptic->rtp_lock);
+	if (!aw_haptic->rtp_awake) {
+		aw_haptic->rtp_awake = true;
+		pm_stay_awake(&aw_haptic->i2c->dev);
+	}
 	pm_qos_enable(aw_haptic, true);
 	aw_haptic->rtp_cnt = 0;
 	rtp_play(aw_haptic);
-	if (aw_haptic->play_mode == AW_RTP_MODE)
+	if (aw_haptic->rtp_init && aw_haptic->play_mode == AW_RTP_MODE) {
 		aw_haptic->func->set_rtp_aei(aw_haptic, true);
-	pm_qos_enable(aw_haptic, false);
+	} else {
+		pm_qos_enable(aw_haptic, false);
+		if (aw_haptic->rtp_awake) {
+			aw_haptic->rtp_awake = false;
+			pm_relax(&aw_haptic->i2c->dev);
+		}
+	}
 	mutex_unlock(&aw_haptic->rtp_lock);
 }
 
@@ -1302,8 +1743,14 @@ static irqreturn_t irq_handle(int irq, void *data)
 				aw_info("rtp_init: %d", aw_haptic->rtp_init);
 			}
 		}
-		if (aw_haptic->play_mode != AW_RTP_MODE)
+		if (aw_haptic->play_mode != AW_RTP_MODE || !aw_haptic->rtp_init) {
 			aw_haptic->func->set_rtp_aei(aw_haptic, false);
+			pm_qos_enable(aw_haptic, false);
+			if (aw_haptic->rtp_awake) {
+				aw_haptic->rtp_awake = false;
+				pm_relax(&aw_haptic->i2c->dev);
+			}
+		}
 	} while (irq_state);
 
 	return IRQ_HANDLED;
@@ -2950,6 +3397,473 @@ static void haptic_init(struct aw_haptic *aw_haptic)
 	mutex_unlock(&aw_haptic->lock);
 }
 
+
+/* O-Haptics /sys/class/leds/vibrator + /dev/aw_rtp_raw interface */
+static struct aw_haptic *g_oplus_aw_haptic;
+static bool g_aw_rtp_raw_registered;
+
+static void oplus_vib_stop_all(struct aw_haptic *aw_haptic)
+{
+	aw_haptic->state = 0;
+	aw_haptic->rtp_raw_ready = false;
+	cancel_work_sync(&aw_haptic->rtp_work);
+	cancel_work_sync(&aw_haptic->vibrator_work);
+	mutex_lock(&aw_haptic->lock);
+	hrtimer_cancel(&aw_haptic->timer);
+	aw_haptic->rtp_init = false;
+	aw_haptic->func->set_rtp_aei(aw_haptic, false);
+	aw_haptic->func->play_stop(aw_haptic);
+	aw_haptic->func->irq_clear(aw_haptic);
+	pm_qos_enable(aw_haptic, false);
+	if (aw_haptic->rtp_awake) {
+		aw_haptic->rtp_awake = false;
+		pm_relax(&aw_haptic->i2c->dev);
+	}
+	mutex_unlock(&aw_haptic->lock);
+}
+
+static enum led_brightness oplus_vib_brightness_get(struct led_classdev *cdev)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return LED_OFF;
+	return aw_haptic->state ? LED_FULL : LED_OFF;
+}
+
+static void oplus_vib_brightness_set(struct led_classdev *cdev,
+				     enum led_brightness level)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic || !aw_haptic->work_queue)
+		return;
+	if (!level) {
+		oplus_vib_stop_all(aw_haptic);
+		return;
+	}
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->state = 1;
+	mutex_unlock(&aw_haptic->lock);
+	queue_work(aw_haptic->work_queue, &aw_haptic->vibrator_work);
+}
+
+static ssize_t oplus_vib_vmax_show(struct device *dev,
+				   struct device_attribute *attr, char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%d\n", aw_haptic->vmax);
+}
+
+static ssize_t oplus_vib_vmax_store(struct device *dev,
+				    struct device_attribute *attr,
+				    const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	mutex_lock(&aw_haptic->lock);
+	if (val <= 3000) {
+		uint32_t gain = 0x24;
+
+		if (val != 0) {
+			gain = (val * 128) / 2400;
+			if (gain < 0x24)
+				gain = 0x24;
+			if (gain > 0x80)
+				gain = 0x80;
+		}
+		aw_haptic->gain = gain & 0xff;
+		aw_haptic->func->set_gain(aw_haptic, aw_haptic->gain);
+	} else {
+		aw_haptic->vmax = val;
+		aw_haptic->func->set_bst_vol(aw_haptic, val);
+	}
+	mutex_unlock(&aw_haptic->lock);
+	return count;
+}
+
+static ssize_t oplus_vib_waveform_index_show(struct device *dev,
+					     struct device_attribute *attr,
+					     char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%d\n", aw_haptic->index);
+}
+
+static ssize_t oplus_vib_waveform_index_store(struct device *dev,
+					      struct device_attribute *attr,
+					      const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+	uint8_t ram_num;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	ram_num = aw_haptic->ram.ram_num;
+	if (ram_num && val > ram_num)
+		val = ((val - 1) % ram_num) + 1;
+	else if (val == 0)
+		val = 1;
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->index = val;
+	aw_haptic->activate_mode = AW_RAM_MODE;
+	aw_haptic->func->set_wav_seq(aw_haptic, 0, aw_haptic->index);
+	aw_haptic->func->set_wav_seq(aw_haptic, 1, 0);
+	aw_haptic->func->set_wav_loop(aw_haptic, 0, 0);
+	mutex_unlock(&aw_haptic->lock);
+	return count;
+}
+
+static ssize_t oplus_vib_rtp_show(struct device *dev,
+				  struct device_attribute *attr, char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%u\n", aw_haptic->rtp_cnt);
+}
+
+static ssize_t oplus_vib_rtp_store(struct device *dev,
+				   struct device_attribute *attr,
+				   const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	if (val == 0 || val >= aw_haptic->rtp_num) {
+		oplus_vib_stop_all(aw_haptic);
+		return count;
+	}
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->rtp_raw_ready = false;
+	aw_haptic->rtp_file_num = val;
+	aw_haptic->state = 1;
+	mutex_unlock(&aw_haptic->lock);
+	queue_work(aw_haptic->work_queue, &aw_haptic->rtp_work);
+	return count;
+}
+
+static ssize_t oplus_vib_rtp_going_show(struct device *dev,
+					struct device_attribute *attr,
+					char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	int going;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	going = (aw_haptic->play_mode == AW_RTP_MODE && aw_haptic->state != 0) ? 1 : 0;
+	return snprintf(buf, PAGE_SIZE, "%d\n", going);
+}
+
+static ssize_t oplus_vib_activate_show(struct device *dev,
+				       struct device_attribute *attr, char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%d\n", aw_haptic->state);
+}
+
+static ssize_t oplus_vib_activate_store(struct device *dev,
+					struct device_attribute *attr,
+					const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	if (!val) {
+		oplus_vib_stop_all(aw_haptic);
+		return count;
+	}
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->state = 1;
+	mutex_unlock(&aw_haptic->lock);
+	queue_work(aw_haptic->work_queue, &aw_haptic->vibrator_work);
+	return count;
+}
+
+static ssize_t oplus_vib_duration_show(struct device *dev,
+				       struct device_attribute *attr, char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%d\n", aw_haptic->duration);
+}
+
+static ssize_t oplus_vib_duration_store(struct device *dev,
+					struct device_attribute *attr,
+					const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->duration = val;
+	mutex_unlock(&aw_haptic->lock);
+	return count;
+}
+
+static ssize_t oplus_vib_gun_type_show(struct device *dev,
+				       struct device_attribute *attr, char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "0x%02x\n", aw_haptic->gun_type);
+}
+
+static ssize_t oplus_vib_gun_type_store(struct device *dev,
+					struct device_attribute *attr,
+					const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->gun_type = val;
+	mutex_unlock(&aw_haptic->lock);
+	return count;
+}
+
+static ssize_t oplus_vib_bullet_nr_show(struct device *dev,
+					struct device_attribute *attr,
+					char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "0x%02x\n", aw_haptic->bullet_nr);
+}
+
+static ssize_t oplus_vib_bullet_nr_store(struct device *dev,
+					 struct device_attribute *attr,
+					 const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	uint32_t val = 0;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	if (kstrtouint(buf, 0, &val) < 0)
+		return -EINVAL;
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->bullet_nr = val;
+	mutex_unlock(&aw_haptic->lock);
+	return count;
+}
+
+static ssize_t oplus_vib_haptic_audio_show(struct device *dev,
+					   struct device_attribute *attr,
+					   char *buf)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return snprintf(buf, PAGE_SIZE, "%d\n", aw_haptic->haptic_audio.ctr.cmd);
+}
+
+static ssize_t oplus_vib_haptic_audio_store(struct device *dev,
+					    struct device_attribute *attr,
+					    const char *buf, size_t count)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+
+	if (!aw_haptic)
+		return -ENODEV;
+	return haptic_audio_store(&aw_haptic->i2c->dev, attr, buf, count);
+}
+
+static struct device_attribute oplus_dev_attr_vmax =
+	__ATTR(vmax, 0664, oplus_vib_vmax_show, oplus_vib_vmax_store);
+static struct device_attribute oplus_dev_attr_waveform_index =
+	__ATTR(waveform_index, 0664, oplus_vib_waveform_index_show, oplus_vib_waveform_index_store);
+static struct device_attribute oplus_dev_attr_index =
+	__ATTR(index, 0664, oplus_vib_waveform_index_show, oplus_vib_waveform_index_store);
+static struct device_attribute oplus_dev_attr_rtp =
+	__ATTR(rtp, 0664, oplus_vib_rtp_show, oplus_vib_rtp_store);
+static struct device_attribute oplus_dev_attr_rtp_going =
+	__ATTR(rtp_going, 0444, oplus_vib_rtp_going_show, NULL);
+static struct device_attribute oplus_dev_attr_activate =
+	__ATTR(activate, 0664, oplus_vib_activate_show, oplus_vib_activate_store);
+static struct device_attribute oplus_dev_attr_duration =
+	__ATTR(duration, 0664, oplus_vib_duration_show, oplus_vib_duration_store);
+static struct device_attribute oplus_dev_attr_gun_type =
+	__ATTR(gun_type, 0664, oplus_vib_gun_type_show, oplus_vib_gun_type_store);
+static struct device_attribute oplus_dev_attr_gun_mode =
+	__ATTR(gun_mode, 0664, oplus_vib_gun_type_show, oplus_vib_gun_type_store);
+static struct device_attribute oplus_dev_attr_bullet_nr =
+	__ATTR(bullet_nr, 0664, oplus_vib_bullet_nr_show, oplus_vib_bullet_nr_store);
+static struct device_attribute oplus_dev_attr_haptic_audio =
+	__ATTR(haptic_audio, 0664, oplus_vib_haptic_audio_show, oplus_vib_haptic_audio_store);
+
+static struct attribute *oplus_vib_attrs[] = {
+	&oplus_dev_attr_vmax.attr,
+	&oplus_dev_attr_waveform_index.attr,
+	&oplus_dev_attr_index.attr,
+	&oplus_dev_attr_rtp.attr,
+	&oplus_dev_attr_rtp_going.attr,
+	&oplus_dev_attr_activate.attr,
+	&oplus_dev_attr_duration.attr,
+	&oplus_dev_attr_gun_type.attr,
+	&oplus_dev_attr_gun_mode.attr,
+	&oplus_dev_attr_bullet_nr.attr,
+	&oplus_dev_attr_haptic_audio.attr,
+	NULL
+};
+
+static const struct attribute_group oplus_vib_attr_group = {
+	.attrs = oplus_vib_attrs,
+};
+
+#define AW_RTP_RAW_MAX_SIZE (0x140000)
+
+static ssize_t aw_rtp_raw_write(struct file *filp, const char __user *buf,
+				size_t count, loff_t *ppos)
+{
+	struct aw_haptic *aw_haptic = g_oplus_aw_haptic;
+	struct aw_haptic_container *rtp_buf;
+
+	if (!aw_haptic || !aw_haptic->ram.base_addr)
+		return -ENODEV;
+
+	/* Allow stop via 0-byte write or 1-byte zero sentinel */
+	if (count == 0) {
+		oplus_vib_stop_all(aw_haptic);
+		return 0;
+	}
+	if (count == 1) {
+		u8 cmd = 0;
+
+		if (copy_from_user(&cmd, buf, 1))
+			return -EFAULT;
+		if (cmd == 0) {
+			oplus_vib_stop_all(aw_haptic);
+			return 1;
+		}
+	}
+	if (count > AW_RTP_RAW_MAX_SIZE)
+		return -EINVAL;
+
+	rtp_buf = vmalloc(count + sizeof(int));
+	if (!rtp_buf)
+		return -ENOMEM;
+
+	if (copy_from_user(rtp_buf->data, buf, count)) {
+		vfree(rtp_buf);
+		return -EFAULT;
+	}
+	rtp_buf->len = (int)count;
+
+	aw_haptic->state = 0;
+	cancel_work_sync(&aw_haptic->rtp_work);
+
+	mutex_lock(&aw_haptic->rtp_lock);
+	aw_haptic->rtp_init = false;
+	vfree(aw_haptic->aw_rtp);
+	aw_haptic->aw_rtp = rtp_buf;
+	aw_haptic->rtp_raw_ready = true;
+	mutex_unlock(&aw_haptic->rtp_lock);
+
+	mutex_lock(&aw_haptic->lock);
+	aw_haptic->state = 1;
+	if (aw_haptic->gain <= 0)
+		aw_haptic->gain = 0x80;
+	mutex_unlock(&aw_haptic->lock);
+
+	queue_work(aw_haptic->work_queue, &aw_haptic->rtp_work);
+	return (ssize_t)count;
+}
+
+static const struct file_operations aw_rtp_raw_fops = {
+	.owner = THIS_MODULE,
+	.write = aw_rtp_raw_write,
+};
+
+static struct miscdevice aw_rtp_raw_misc = {
+	.minor = MISC_DYNAMIC_MINOR,
+	.name = "aw_rtp_raw",
+	.fops = &aw_rtp_raw_fops,
+};
+
+static void oplus_vib_led_init(struct aw_haptic *aw_haptic)
+{
+	int ret;
+
+	g_oplus_aw_haptic = aw_haptic;
+	device_init_wakeup(&aw_haptic->i2c->dev, true);
+	aw_haptic->cdev.name = "vibrator";
+	aw_haptic->cdev.brightness_get = oplus_vib_brightness_get;
+	aw_haptic->cdev.brightness_set = oplus_vib_brightness_set;
+	aw_haptic->cdev.default_trigger = "none";
+
+	ret = devm_led_classdev_register(&aw_haptic->i2c->dev, &aw_haptic->cdev);
+	if (ret < 0) {
+		aw_err("failed to register /sys/class/leds/vibrator: %d", ret);
+		return;
+	}
+	aw_haptic->oplus_led_registered = true;
+
+	ret = sysfs_create_group(&aw_haptic->cdev.dev->kobj, &oplus_vib_attr_group);
+	if (ret < 0)
+		aw_err("failed to create oplus vibrator sysfs group: %d", ret);
+	else
+		aw_info("O-Haptics /sys/class/leds/vibrator registered (%u RTP waveforms)",
+			aw_haptic->rtp_num);
+
+	if (!g_aw_rtp_raw_registered && misc_register(&aw_rtp_raw_misc) == 0) {
+		g_aw_rtp_raw_registered = true;
+		aw_info("O-Haptics /dev/aw_rtp_raw registered");
+	}
+}
+
 static int aw_i2c_probe(struct i2c_client *i2c, const struct i2c_device_id *id)
 {
 	int ret = 0;
@@ -3074,6 +3988,7 @@ static int aw_i2c_probe(struct i2c_client *i2c, const struct i2c_device_id *id)
 
 	vibrator_init(aw_haptic);
 	haptic_init(aw_haptic);
+	oplus_vib_led_init(aw_haptic);
 	aw_haptic->work_queue = create_singlethread_workqueue("aw_haptic_vibrator_work_queue");
 	if (!aw_haptic->work_queue) {
 		aw_err("Error creating aw_haptic_vibrator_work_queue");
@@ -3125,6 +4040,14 @@ static int aw_remove(struct i2c_client *i2c)
 	mutex_destroy(&aw_haptic->lock);
 	mutex_destroy(&aw_haptic->rtp_lock);
 	mutex_destroy(&aw_haptic->haptic_audio.lock);
+	if (aw_haptic->oplus_led_registered)
+		sysfs_remove_group(&aw_haptic->cdev.dev->kobj, &oplus_vib_attr_group);
+	if (g_aw_rtp_raw_registered) {
+		misc_deregister(&aw_rtp_raw_misc);
+		g_aw_rtp_raw_registered = false;
+	}
+	if (g_oplus_aw_haptic == aw_haptic)
+		g_oplus_aw_haptic = NULL;
 	destroy_workqueue(aw_haptic->work_queue);
 	devm_free_irq(&i2c->dev, gpio_to_irq(aw_haptic->irq_gpio), aw_haptic);
 #ifdef AW_SND_SOC_CODEC

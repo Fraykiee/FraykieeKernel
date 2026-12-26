@@ -1493,30 +1493,44 @@ struct quick_charge adapter_cap[11] = {
 static u8 get_quick_charge_type(struct battery_chg_dev *bcdev)
 {
 	int i = 0, verify_digiest = 0;
-	u8 rc;
+	int rc;
 	struct psy_state *pst = &bcdev->psy_list[PSY_TYPE_BATTERY];
 	enum power_supply_usb_type real_charger_type = 0;
-	int	batt_health;
-	u32 apdo_max;
+	int adap_type = 0;
+	int batt_health;
+	u32 apdo_max = 0;
+
+	if (atomic_read(&bcdev->state) == PMIC_GLINK_STATE_DOWN)
+		return QUICK_CHARGE_NORMAL;
+
+	if (bcdev->debug_battery_detected && bcdev->block_tx)
+		return QUICK_CHARGE_NORMAL;
 
 	rc = read_property_id(bcdev, pst, BATT_HEALTH);
 	if (rc < 0)
-		return rc;
+		return QUICK_CHARGE_NORMAL;
 
 	batt_health = pst->prop[BATT_HEALTH];
 
 	pst = &bcdev->psy_list[PSY_TYPE_USB];
+	rc = read_property_id(bcdev, pst, USB_ONLINE);
+	if (rc < 0 || !pst->prop[USB_ONLINE])
+		return QUICK_CHARGE_NORMAL;
+
+	rc = read_property_id(bcdev, pst, USB_ADAP_TYPE);
+	if (rc < 0)
+		return QUICK_CHARGE_NORMAL;
+
+	adap_type = pst->prop[USB_ADAP_TYPE];
+	if (adap_type == POWER_SUPPLY_USB_TYPE_SDP ||
+	    adap_type == POWER_SUPPLY_USB_TYPE_CDP)
+		return QUICK_CHARGE_NORMAL;
+
 	rc = read_property_id(bcdev, pst, USB_REAL_TYPE);
 	if (rc < 0)
-		return rc;
+		return QUICK_CHARGE_NORMAL;
 
 	real_charger_type = pst->prop[USB_REAL_TYPE];
-	pst = &bcdev->psy_list[PSY_TYPE_XM];
-	rc = read_property_id(bcdev, pst, XM_PROP_PD_VERIFED);
-	verify_digiest = pst->prop[XM_PROP_PD_VERIFED];
-
-	rc = read_property_id(bcdev, pst, XM_PROP_APDO_MAX);
-	apdo_max =  pst->prop[XM_PROP_APDO_MAX];
 
 	if ((batt_health == POWER_SUPPLY_HEALTH_COLD)
 		|| (batt_health == POWER_SUPPLY_HEALTH_WARM)
@@ -1524,17 +1538,30 @@ static u8 get_quick_charge_type(struct battery_chg_dev *bcdev)
 		|| (batt_health == POWER_SUPPLY_HEALTH_OVERVOLTAGE))
 		return QUICK_CHARGE_NORMAL;
 
-	if (real_charger_type == POWER_SUPPLY_USB_TYPE_PD_PPS && verify_digiest == 1) {
+	if (real_charger_type == POWER_SUPPLY_USB_TYPE_PD_PPS) {
+		pst = &bcdev->psy_list[PSY_TYPE_XM];
+		rc = read_property_id(bcdev, pst, XM_PROP_PD_VERIFED);
+		if (rc < 0)
+			return QUICK_CHARGE_FAST;
+		verify_digiest = pst->prop[XM_PROP_PD_VERIFED];
+
+		rc = read_property_id(bcdev, pst, XM_PROP_APDO_MAX);
+		if (rc < 0)
+			return QUICK_CHARGE_FAST;
+		apdo_max = pst->prop[XM_PROP_APDO_MAX];
+
+		if (verify_digiest == 1) {
 #ifdef CONFIG_MACH_XIAOMI_REDWOOD
-		if (apdo_max >= 50)
+			if (apdo_max >= 50)
 #else
-		if (apdo_max >= 120)
+			if (apdo_max >= 120)
 #endif
-			return QUICK_CHARGE_SUPER;
-		else
-			return QUICK_CHARGE_TURBE;
-	} else if (real_charger_type == POWER_SUPPLY_USB_TYPE_PD_PPS)
+				return QUICK_CHARGE_SUPER;
+			else
+				return QUICK_CHARGE_TURBE;
+		}
 		return QUICK_CHARGE_FAST;
+	}
 
 	while (adapter_cap[i].adap_type != 0) {
 		if (real_charger_type == adapter_cap[i].adap_type)
@@ -3279,27 +3306,39 @@ static ssize_t power_max_show(struct class *c,
 	struct battery_chg_dev *bcdev = container_of(c, struct battery_chg_dev,
 				battery_class);
 	struct psy_state *xm_pst = &bcdev->psy_list[PSY_TYPE_XM];
+	struct psy_state *usb_pst = &bcdev->psy_list[PSY_TYPE_USB];
 	union power_supply_propval val = {0, };
 	struct power_supply *usb_psy = NULL;
 	int rc, usb_present = 0;
 
-	usb_psy = bcdev->psy_list[PSY_TYPE_USB].psy;
+	usb_psy = usb_pst->psy;
 	if (usb_psy != NULL) {
 		rc = usb_psy_get_prop(usb_psy, POWER_SUPPLY_PROP_ONLINE, &val);
 		if (!rc)
-		      usb_present = val.intval;
+			usb_present = val.intval;
 		else
-		      usb_present = 0;
-		pr_err("usb_present: %d\n", usb_present);
+			usb_present = 0;
+		pr_debug("usb_present: %d\n", usb_present);
 	}
 
 	if (usb_present) {
+		rc = read_property_id(bcdev, usb_pst, USB_ADAP_TYPE);
+		if (rc < 0 ||
+		    usb_pst->prop[USB_ADAP_TYPE] == POWER_SUPPLY_USB_TYPE_SDP ||
+		    usb_pst->prop[USB_ADAP_TYPE] == POWER_SUPPLY_USB_TYPE_CDP)
+			return scnprintf(buf, PAGE_SIZE, "%u", 0);
+
+		rc = read_property_id(bcdev, usb_pst, USB_REAL_TYPE);
+		if (rc < 0 ||
+		    usb_pst->prop[USB_REAL_TYPE] != POWER_SUPPLY_USB_TYPE_PD_PPS)
+			return scnprintf(buf, PAGE_SIZE, "%u", 0);
+
 		rc = read_property_id(bcdev, xm_pst, XM_PROP_APDO_MAX);
 		if (rc < 0)
-		      return rc;
+			return rc;
 		return scnprintf(buf, PAGE_SIZE, "%u", xm_pst->prop[XM_PROP_APDO_MAX]);
 	}
-	pr_err("tx_adapter:%d\n", xm_pst->prop[XM_PROP_TX_ADAPTER]);
+	pr_debug("tx_adapter:%d\n", xm_pst->prop[XM_PROP_TX_ADAPTER]);
 
 	return scnprintf(buf, PAGE_SIZE, "%u", 0);
 }

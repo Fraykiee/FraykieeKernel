@@ -190,6 +190,10 @@ endif
 $(info -- KernelSU-Next Manager signature size: $(KSU_NEXT_MANAGER_SIZE))
 $(info -- KernelSU-Next Manager signature hash: $(KSU_NEXT_MANAGER_HASH))
 
+ifeq ($(shell grep -q '\*iterate[^_]' $(srctree)/include/linux/fs.h; echo $$?),0)
+ccflags-y += -DKSU_HAS_FOP_ITERATE
+endif
+
 # KSU: checks for available hook
 ## Logic flipped for HAVE_KSU_HOOK: 0 is success, 1 is failure
 HAVE_KSU_HOOK ?= 1
